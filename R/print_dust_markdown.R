@@ -45,9 +45,9 @@ print_dust_markdown <- function(x, ..., asis=TRUE,
   if (!is.null(foot)) names(foot) <- names(head)
   if (!is.null(interfoot)) names(interfoot) <- names(head)
   
-  subhead <- head[-1, ]
+  subhead <- head[-1, , drop = FALSE]
   subhead <- lapply(subhead, function(v) paste0("**", v, "**")) %>%
-    as.data.frame(stringsAsFactors=FALSE)
+    as.data.frame(stringsAsFactors=FALSE, check.names=FALSE)
 
   numeric_classes <- c("numeric", "double", "int")
   
@@ -70,7 +70,7 @@ print_dust_markdown <- function(x, ..., asis=TRUE,
   tbl_code <- ""
   for (i in 1:total_div){
     tbl <- .rbind_internal(if (nrow(head) > 1) subhead else NULL, 
-                           body[Divisions$row_num[Divisions$div_num == i], ], 
+                           body[Divisions$row_num[Divisions$div_num == i], , drop = FALSE], 
                            if (i == total_div) foot else interfoot)
   
     tbl_code <- paste0(tbl_code,
