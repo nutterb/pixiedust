@@ -36,8 +36,8 @@ print_dust_console <- function(x, ..., return_df = FALSE, asis=TRUE)
   #* Run a loop to print all the divisions
   for (i in 1:total_div){
     tbl <- 
-      .rbind_internal(if (nrow(head) > 1) head[-1, ] else NULL, 
-                      body[Divisions$row_num[Divisions$div_num == i], ], 
+      .rbind_internal(if (nrow(head) > 1) head[-1, , drop = FALSE] else NULL, 
+                      body[Divisions$row_num[Divisions$div_num == i], , drop = FALSE], 
                       if (i == total_div) foot else interfoot)
     if (return_df) DF <- rbind(DF, tbl)
     else {

@@ -207,3 +207,53 @@ test_that(
   }
 )
 
+test_that(
+  "single-column tables print across output methods",
+  {
+    df <- data.frame(col1 = "hi", stringsAsFactors = FALSE)
+    d <- dust(df)
+
+    expect_output(print_dust_console(d), "col1")
+    expect_output(print_dust_console(d), "hi")
+    expect_equal(as.data.frame(d, sprinkled = TRUE)$col1, "hi")
+
+    md <- print_dust_markdown(d, asis = FALSE)
+    expect_match(md, "col1")
+    expect_match(md, "hi")
+
+    html <- print_dust_html(d, asis = FALSE)
+    expect_match(html, "col1")
+    expect_match(html, "hi")
+
+    ltx <- print_dust_latex(d, asis = FALSE)
+    expect_match(ltx, "col1")
+    expect_match(ltx, "hi")
+
+    ltx_hh <- print_dust_latex_hhline(d, asis = FALSE)
+    expect_match(ltx_hh, "col1")
+    expect_match(ltx_hh, "hi")
+  }
+)
+
+test_that(
+  "single-column tables with multi-row headers print in console and markdown",
+  {
+    df <- data.frame("col 1" = c("hi", "bye"),
+                     check.names = FALSE,
+                     stringsAsFactors = FALSE)
+    d <- dust(df) %>%
+      redust(data.frame(a = c("col 1", "sub1"), stringsAsFactors = FALSE),
+             part = "head")
+
+    expect_output(print_dust_console(d), "sub1")
+    expect_output(print_dust_console(d), "bye")
+
+    md <- print_dust_markdown(d, asis = FALSE)
+    expect_match(md, "col 1")
+    expect_match(md, "\\*\\*sub1\\*\\*")
+    expect_match(md, "hi")
+    expect_match(md, "bye")
+    expect_false(grepl("col\\.1", md))
+    expect_false(grepl("\\bNA\\b", md))
+  }
+)
